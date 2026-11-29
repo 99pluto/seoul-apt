@@ -1,7 +1,7 @@
 /* 사이트 설정 — 배포 환경에 맞게 이 파일만 고치면 됩니다. */
 const SITE_CONFIG = {
   // 배포 주소 (공유 링크 생성에 사용). 비워두면 현재 주소를 사용.
-  siteUrl: '',
+  siteUrl: 'https://99pluto.github.io/seoul-apt/',
 
   // 지도 타일. CARTO 무료 타일은 비상업·소규모 트래픽용입니다(월 7.5만 지도뷰 내외).
   // 상업 서비스 또는 트래픽 증가 시 MapTiler / Stadia / VWorld 등 키 발급 타일로 교체하세요.

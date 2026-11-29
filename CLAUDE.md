@@ -48,6 +48,6 @@ python3 gen_data.py                    # 추정 데이터 재생성 (실데이�
 
 - 실거래 API는 아직 실제 키로 실행해 본 적 없음 (모의 서버로만 검증). 첫 Actions 실행 로그로 응답 필드명 확인 필요
 - 화면의 전세가·전세가율은 추정치 — 전월세 API 활용신청 후 실데이터로 바뀜
-- `index.html`의 og:url, og:image 의 `YOUR-ID`를 실제 Pages 주소로 교체 필요
+- 배포 주소: https://99pluto.github.io/seoul-apt/ (og 태그·config.siteUrl 반영 완료)
 - 토지거래허가구역 지정이 2026-12-31 만료 — 연장 결정(12월 예정) 후 `policy.js` checklist 갱신
 - 서울 경계 GeoJSON은 CDN(jsdelivr)에서 받음. 원하면 `assets/seoul_gu.geojson`으로 내려받아 두면 우선 사용
