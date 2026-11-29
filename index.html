@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서울 아파트 시세 지도 — 동별 대장아파트 실거래 추이</title>
+<meta name="description" content="서울 124개 동 대장아파트의 평형별 평당가·전세가율·고점 대비 회복률을 지도 등고선과 10년 추이로 보여주고, 매수 비용(대출 한도·취득세)을 계산합니다.">
+<meta name="theme-color" content="#0f1420">
+<!-- 공유 미리보기: 배포 후 아래 두 URL을 실제 주소로 바꾸세요 (카카오톡·페이스북은 절대주소만 인식) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="서울 아파트 시세 지도">
+<meta property="og:title" content="서울 아파트 시세 지도 — 동별 대장아파트 추이">
+<meta property="og:description" content="평당가·전세가율·고점 대비 회복률 등고선 지도와 정책 연표, 매수 비용 계산기">
+<meta property="og:url" content="https://YOUR-ID.github.io/seoul-apt-map/">
+<meta property="og:image" content="https://YOUR-ID.github.io/seoul-apt-map/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1420'/%3E%3Cpath d='M10 46 L24 30 L34 38 L52 16' stroke='%234da3ff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>서울 아파트 시세 지도 <span>· 동별 대장아파트 추이</span></h1>
+    <span class="srcbadge" id="srcBadge"></span>
+    <div class="spacer"></div>
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="동·단지 검색 (예: 반포, 헬리오)" autocomplete="off" aria-label="동 또는 단지 검색">
+      <ul id="searchList" role="listbox"></ul>
+    </div>
+    <button class="btn" id="shareBtn" title="현재 화면 링크 복사">🔗 링크 복사</button>
+    <button class="btn" id="infoBtn">이용 안내</button>
+  </div>
+  <div class="hrow">
+    <div class="seg" id="sizeBtns" role="group" aria-label="평형"></div>
+    <select class="sel" id="modeSel" aria-label="지도 지표"></select>
+    <label class="chk"><input type="checkbox" id="policyChk" checked> 정책선</label>
+    <div class="yearwrap">
+      <button class="btn" id="playBtn">▶ 재생</button>
+      <input type="range" id="yearSlider" min="0" max="1" value="1" step="1" aria-label="기간">
+      <div id="yearLabel"></div>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="map"><div class="legend" id="legend"></div></div>
+  <aside>
+    <div class="card" id="detail">
+      <div id="detTitle">동을 선택하세요</div>
+      <div id="detSub">지도의 원을 클릭하거나 검색하면 해당 동 대장아파트의 시세 추이를 보여줍니다</div>
+      <div class="stats" id="detStats" style="display:none">
+        <div class="stat"><div class="v" id="stPpy">–</div><div class="k">평당가(만원)</div></div>
+        <div class="stat"><div class="v" id="stAvg">–</div><div class="k" id="stAvgK">매매가</div></div>
+        <div class="stat"><div class="v" id="stJr">–</div><div class="k">전세가율</div></div>
+        <div class="stat"><div class="v" id="stRec">–</div><div class="k">전고점 대비</div></div>
+      </div>
+      <div class="tabs" id="detTabs">
+        <button data-t="ppy" class="on">평형별 평당가</button>
+        <button data-t="jeonse">매매·전세</button>
+      </div>
+      <div class="chartbox"><canvas id="detChart"></canvas></div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn sm" id="cmpAddBtn">＋ 비교에 추가</button>
+        <button class="btn sm" id="calcBtn">매수 비용 계산 ↓</button>
+      </div>
+    </div>
+
+    <div class="card" id="compareCard">
+      <h2><b>동 비교</b> · 평당가 <span class="r" id="cmpSize"></span></h2>
+      <div class="chips" id="cmpChips"></div>
+      <div class="chartbox" id="cmpBox"><canvas id="cmpChart"></canvas></div>
+      <div class="empty" id="cmpEmpty">동을 선택하고 ‘비교에 추가’를 누르면 최대 4곳까지 겹쳐 볼 수 있습니다.</div>
+    </div>
+
+    <div class="card calc" id="calcCard">
+      <h2><b>매수 비용 계산기</b> <span class="r" id="calcTarget"></span></h2>
+      <div class="grid">
+        <label class="full">매수가 (억원)<input type="number" id="cPrice" step="0.1" min="0.5"></label>
+        <label>보유 주택 (매수 전)
+          <select id="cOwn">
+            <option value="none">무주택</option>
+            <option value="one">1주택 (기존주택 처분 예정)</option>
+            <option value="two">2주택</option>
+            <option value="three">3주택 이상</option>
+          </select></label>
+        <label>전용면적
+          <select id="cArea"><option value="le85">85㎡ 이하</option><option value="gt85">85㎡ 초과</option></select></label>
+        <label class="full" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="cFirst" style="width:auto"> 생애최초 주택 구입</label>
+        <label>연소득 (만원)<input type="number" id="cIncome" value="10000" step="500" min="0"></label>
+        <label>기존 대출 연상환액 (만원)<input type="number" id="cDebt" value="0" step="100" min="0"></label>
+        <label>대출금리 (%)<input type="number" id="cRate" step="0.1" min="0"></label>
+        <label>만기 (년)<input type="number" id="cTerm" value="30" step="5" min="5" max="50"></label>
+      </div>
+      <table id="cResult"></table>
+      <div class="why" id="cWhy"></div>
+      <ul id="cCheck"></ul>
+      <div class="asof" id="cAsOf"></div>
+    </div>
+
+    <div class="card">
+      <h2><b>권역별 평균 평당가 추이</b> · 만원/평</h2>
+      <div class="chartbox"><canvas id="regChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2><b>정책 연표</b> · 클릭하면 해당 시점으로 이동</h2>
+      <ul class="timeline" id="timeline"></ul>
+    </div>
+
+    <div class="card">
+      <h2><b>기간 상승률 TOP 10</b> · <span id="rankSize"></span></h2>
+      <ol class="rank" id="rank"></ol>
+    </div>
+
+    <div class="card txt">
+      <h2><b>데이터 기준</b></h2>
+      <div id="methodBody"></div>
+    </div>
+
+    <div class="card txt">
+      <h2><b>10년 추이 분석</b></h2>
+      <p><b>① 2016~2021 대세 상승기.</b> 저금리·유동성 확대와 공급 부족이 겹치며 서울 전역이 상승했다. 특히 2020~21년에는 중저가 지역(노원·도봉·강북 등)까지 갭투자 수요가 확산되며 외곽이 가장 가파르게 올랐다.</p>
+      <p><b>② 2022~2023 금리발 조정기.</b> 기준금리 급등으로 거래가 급감하며 고점 대비 20~30% 하락. 상승폭이 컸던 외곽·중저가 지역의 낙폭이 가장 깊었다.</p>
+      <p><b>③ 2024~2025 재상승과 초양극화.</b> 강남3구·마용성 등 핵심지가 전고점을 돌파하며 급등한 반면, 노도강 등 외곽은 2021년 고점을 아직 회복하지 못했다. ‘전고점 대비’ 지도에서 이 격차가 뚜렷하게 보인다.</p>
+      <p><b>④ 2025하~2026 규제 국면.</b> 6·27 대출규제와 10·15 대책(서울 전역 투기과열지구·토지거래허가구역)으로 거래가 급감하고, 2026년 초 강남3구 국평 평당가가 전년 대비 약 12% 조정되는 등 숨 고르기에 들어갔다.</p>
+    </div>
+  </aside>
+</main>
+<footer>
+  <span id="footerData"></span>
+  <span>· 투자 판단의 근거로 사용할 수 없으며, 실제 거래 전 공식 자료와 전문가 확인이 필요합니다.</span>
+  <a href="#" id="footerInfo">이용 안내</a>
+</footer>
+
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="box">
+    <button class="btn sm close" id="infoClose">닫기</button>
+    <h3 id="infoTitle">이용 안내</h3>
+    <h4>데이터 출처</h4>
+    <p id="infoSource"></p>
+    <h4>산출 방식</h4>
+    <ul>
+      <li><b>대장아파트</b>: 동별로 일정 기준(거래량·평당가)을 충족하는 단지 1곳. 기준은 ‘데이터 기준’ 카드에 공개합니다.</li>
+      <li><b>평당가</b>: 실거래가 ÷ 공급면적 환산(전용면적×1.33). 실제 공급면적과 차이가 있을 수 있습니다.</li>
+      <li><b>전세가율</b>: 같은 반기 대장 단지의 전세 보증금 중위값 ÷ 매매가 중위값.</li>
+      <li><b>전고점 대비</b>: 2021년~2022년 상반기 최고 평당가 대비 현재 수준(%).</li>
+      <li><b>등고선</b>: 동별 대장 평당가를 거리 가중 보간(IDW)한 결과로, 실제 개별 단지 가격과 다를 수 있습니다.</li>
+    </ul>
+    <h4>매수 비용 계산기</h4>
+    <p>공개된 규정을 단순화한 추정치입니다. 실제 대출 한도는 은행 심사(DSR 산정 방식·소득 인정 범위·금리 유형)에 따라, 세금은 개인 상황(일시적 2주택 특례, 감면 요건 등)에 따라 달라집니다. 적용 규정 기준일은 계산기 하단에 표시됩니다.</p>
+    <h4>면책</h4>
+    <p>이 서비스는 정보 제공 목적이며 투자·법률·세무 자문이 아닙니다. 서비스 내용에 근거한 의사결정의 결과에 대해 책임지지 않습니다. 계약 전 국토교통부 실거래가 공개시스템(rt.molit.go.kr), 금융회사, 세무 전문가를 통해 반드시 확인하세요.</p>
+    <h4>지도</h4>
+    <p>지도 데이터 © OpenStreetMap contributors, 타일 © CARTO. 구 경계: 통계청 행정구역(southkorea/seoul-maps).</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/policy.js"></script>
+<script src="seoul_apt_data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

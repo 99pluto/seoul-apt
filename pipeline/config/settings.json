@@ -1,0 +1,30 @@
+{
+  "_doc": "집계 설정. 값을 바꾸면 다음 빌드부터 반영됩니다.",
+  "start_ym": "201601",
+  "api_url": "https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev",
+  "rent_api_url": "https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent",
+  "collect_rent": true,
+  "jeonse_new_only": true,
+  "refresh_recent_months": 3,
+  "gu_codes": {
+    "종로구": "11110", "중구": "11140", "용산구": "11170", "성동구": "11200", "광진구": "11215",
+    "동대문구": "11230", "중랑구": "11260", "성북구": "11290", "강북구": "11305", "도봉구": "11320",
+    "노원구": "11350", "은평구": "11380", "서대문구": "11410", "마포구": "11440", "양천구": "11470",
+    "강서구": "11500", "구로구": "11530", "금천구": "11545", "영등포구": "11560", "동작구": "11590",
+    "관악구": "11620", "서초구": "11650", "강남구": "11680", "송파구": "11710", "강동구": "11740"
+  },
+  "sizes": [
+    {"key": "s", "label": "20평대 (59㎡)", "py": 25, "min_area": 49, "max_area": 66},
+    {"key": "m", "label": "30평대 (84㎡)", "py": 34, "min_area": 76, "max_area": 90},
+    {"key": "l", "label": "40평대+ (114㎡)", "py": 45, "min_area": 100, "max_area": 300}
+  ],
+  "supply_ratio": 1.33,
+  "exclude_direct_deals": true,
+  "leader": {
+    "window_months": 36,
+    "min_trades": 10,
+    "size_key": "m",
+    "use_hints": false
+  },
+  "confidence": {"high": 5, "low": 2}
+}
