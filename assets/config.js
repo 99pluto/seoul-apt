@@ -3,12 +3,13 @@ const SITE_CONFIG = {
   // 배포 주소 (공유 링크 생성에 사용). 비워두면 현재 주소를 사용.
   siteUrl: 'https://99pluto.github.io/seoul-apt/',
 
-  // 지도 타일. CARTO 무료 타일은 비상업·소규모 트래픽용입니다(월 7.5만 지도뷰 내외).
+  // 지도 타일. Esri Dark Gray Canvas — 키 없이 사용 가능(소규모·비상업, 출처 표기 필수).
+  // (CARTO basemaps는 2026년부터 API 키가 필요해져 교체함.)
   // 상업 서비스 또는 트래픽 증가 시 MapTiler / Stadia / VWorld 등 키 발급 타일로 교체하세요.
   tiles: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attribution: '© OpenStreetMap contributors · © CARTO',
-    maxZoom: 18,
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors',
+    maxZoom: 16,
   },
   // 예) MapTiler: url: 'https://api.maptiler.com/maps/dataviz-dark/{z}/{x}/{y}.png?key=YOUR_KEY'
 
