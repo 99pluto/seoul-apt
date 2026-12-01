@@ -5,6 +5,7 @@
 """
 import time
 import xml.etree.ElementTree as ET
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -128,8 +129,14 @@ def fetch_month(api_url, service_key, lawd_cd, deal_ym, rows_per_page=1000, retr
         url = f"{api_url}?serviceKey={key}&{qs}"
         for attempt in range(retries):
             try:
-                with urllib.request.urlopen(url, timeout=30) as resp:
-                    body = resp.read().decode("utf-8")
+                try:
+                    with urllib.request.urlopen(url, timeout=30) as resp:
+                        body = resp.read().decode("utf-8")
+                except urllib.error.HTTPError as e:
+                    # 키 미등록 등은 403 + XML 본문으로 옴 → 파서가 ApiError로 바꿔 즉시 중단
+                    body = e.read().decode("utf-8", "replace")
+                    if "<" not in body:
+                        raise
                 rows, total = parser(body)
                 break
             except ApiError:
