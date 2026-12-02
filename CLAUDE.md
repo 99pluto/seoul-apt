@@ -46,8 +46,10 @@ python3 gen_data.py                    # 추정 데이터 재생성 (실데이�
 
 ## 현재 상태·남은 일
 
-- 실거래 API는 아직 실제 키로 실행해 본 적 없음 (모의 서버로만 검증). 첫 Actions 실행 로그로 응답 필드명 확인 필요
-- 화면의 전세가·전세가율은 추정치 — 전월세 API 활용신청 후 실데이터로 바뀜
+- 실거래 연동 완료(2026-12-02 백필 끝). 매매는 '일반' API(RTMSDataSvcAptTrade) — 승인된 게 이것뿐이라 '상세'(AptTradeDev)는 키 미등록 오류.
+  일반 API는 aptSeq가 없어 매매 단지 식별은 '단지명|지번', 전월세(aptSeq 있음)와는 단지명·지번으로 매칭
+- Actions 한 번은 120분 제한 — 대량 재수집은 max_calls 1800 안팎으로 나누고, 이전 실행이 커밋한 뒤 다음을 시작(동시 대기열은 옛 커밋을 체크아웃함)
+- CARTO 타일은 API 키 필요로 바뀌어 Esri Dark Gray 사용, Chart.js는 jsdelivr(cdnjs 4.4.4 경로 404)
 - 배포 주소: https://99pluto.github.io/seoul-apt/ (og 태그·config.siteUrl 반영 완료)
 - 토지거래허가구역 지정이 2026-12-31 만료 — 연장 결정(12월 예정) 후 `policy.js` checklist 갱신
 - 서울 경계 GeoJSON은 CDN(jsdelivr)에서 받음. 원하면 `assets/seoul_gu.geojson`으로 내려받아 두면 우선 사용
