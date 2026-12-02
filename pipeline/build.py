@@ -132,7 +132,9 @@ def build():
         sys.exit("data/raw 에 데이터가 없습니다. 먼저 collect.py 를 실행하세요.")
     periods = periods_until(last_ym)
     pidx = {p: i for i, p in enumerate(periods)}
-    partial_last = int(last_ym[4:]) not in (6, 12)
+    # 마지막 달이 6·12월이 아니거나, 이번 달(아직 신고 진행 중)이면 진행 중 반기
+    partial_last = (int(last_ym[4:]) not in (6, 12)
+                    or last_ym >= datetime.date.today().strftime("%Y%m"))
     window_from = months_back(last_ym, CFG["leader"]["window_months"])
 
     by_dong = defaultdict(lambda: defaultdict(list))

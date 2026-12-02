@@ -52,7 +52,13 @@ def synth_trades():
     rnd = random.Random(7)
     cfg = json.load(open(os.path.join(PROJECT, "pipeline/config/settings.json"), encoding="utf-8"))
     dongs = json.load(open(os.path.join(PROJECT, "pipeline/config/dongs.json"), encoding="utf-8"))["dongs"]
-    est = {d["dong"]: d for d in json.load(open(os.path.join(PROJECT, "seoul_apt_data.json"), encoding="utf-8"))["dongs"]}
+    # 시드는 추정 데이터 생성기로 임시 폴더에 만든다 (저장소의 seoul_apt_data.json은 실데이터로 바뀌므로 쓰지 않음).
+    # gen_data.py는 JSON을 먼저 쓰고 마지막에 openpyxl로 xlsx를 쓰므로, openpyxl이 없어 실패해도 JSON은 남는다.
+    seed_dir = tempfile.mkdtemp(prefix="seed_")
+    subprocess.run([sys.executable, os.path.join(PROJECT, "gen_data.py")], cwd=seed_dir,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    est = {d["dong"]: d for d in json.load(open(os.path.join(seed_dir, "seoul_apt_data.json"), encoding="utf-8"))["dongs"]}
+    shutil.rmtree(seed_dir, ignore_errors=True)
     areas = {"s": 59.97, "m": 84.95, "l": 114.8}
     by = {}
     for d in dongs:
