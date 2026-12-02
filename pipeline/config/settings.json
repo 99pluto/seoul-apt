@@ -1,7 +1,7 @@
 {
   "_doc": "집계 설정. 값을 바꾸면 다음 빌드부터 반영됩니다.",
   "start_ym": "201601",
-  "api_url": "https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev",
+  "api_url": "https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade",
   "rent_api_url": "https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent",
   "collect_rent": true,
   "jeonse_new_only": true,

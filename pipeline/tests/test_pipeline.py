@@ -72,7 +72,8 @@ def synth_trades():
                             ppy = base * mult * rnd.uniform(0.93, 1.07)
                             amt = int(ppy * area * 1.33 / 3.3058)
                             by.setdefault((lawd, ym), []).append(dict(
-                                aptNm=name, aptSeq=f"{lawd}-{d['dong']}-{k}", umdNm=d["dong"], jibun=str(k + 1),
+                                # 실제 매매(일반) API는 aptSeq를 주지 않음 → 단지명|지번으로 식별
+                                aptNm=name, umdNm=d["dong"], jibun=str(k + 1),
                                 dealAmount=f"{amt:,}", dealYear=y, dealMonth=m, dealDay=rnd.randint(1, 28),
                                 excluUseAr=area, floor=rnd.randint(1, 30), buildYear=2000 + k,
                                 cdealType="O" if rnd.random() < 0.03 else "",

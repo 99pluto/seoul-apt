@@ -62,7 +62,7 @@ def load_rows():
                     if not sk:
                         continue
                     rows.append({
-                        "gu": gu, "dong": r["dong"], "apt": r["apt"],
+                        "gu": gu, "dong": r["dong"], "apt": r["apt"], "jibun": r["jibun"],
                         "cx": r["apt_seq"] or f"{r['apt']}|{r['jibun']}",
                         "ymd": r["ymd"], "size": sk, "amount": amount,
                         "ppy": amount / (area * CFG["supply_ratio"] / PY),
@@ -147,11 +147,17 @@ def build():
         if not leader:
             skipped.append(f"{d['gu']} {d['dong']}")
             continue
-        # 대장 단지의 전세 거래: 단지코드 일치 → 없으면 단지명 일치
+        # 대장 단지의 전세 거래: 단지코드 일치 → 아니면 단지명(+지번) 일치.
+        # 매매 일반 API는 aptSeq를 주지 않아 cx가 '단지명|지번'이고, 전월세는 aptSeq가 있으므로
+        # 코드가 서로 다르면 이름·지번으로 맞춘다.
         lrow = cx_rows[leader["cx"]][-1]
-        jrows = [j for j in jeonse.get((d["gu"], d["dong"]), [])
-                 if (j["seq"] and j["seq"] == leader["cx"])
-                 or (not j["seq"] and norm(j["apt"]) == norm(lrow["apt"]))]
+        def same_cx(j):
+            if j["seq"] and j["seq"] == leader["cx"]:
+                return True
+            if norm(j["apt"]) != norm(lrow["apt"]):
+                return False
+            return not (j["jibun"] and lrow["jibun"]) or j["jibun"] == lrow["jibun"]
+        jrows = [j for j in jeonse.get((d["gu"], d["dong"]), []) if same_cx(j)]
         prices = {}
         for s in CFG["sizes"]:
             buckets = defaultdict(list)
