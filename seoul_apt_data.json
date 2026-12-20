@@ -47,7 +47,7 @@
   ],
   "unit_ppy": "만원/평",
   "unit_avg": "억원",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "count": 123,
   "skipped": [
    "영등포구 문래동"
@@ -894,8 +894,8 @@
     },
     {
      "apt": "은마",
-     "median_ppy": 10039,
-     "n_window": 203
+     "median_ppy": 10036,
+     "n_window": 202
     }
    ],
    "prices": {
@@ -18236,8 +18236,8 @@
     },
     {
      "apt": "목동청구한신아파트",
-     "median_ppy": 4927,
-     "n_window": 161
+     "median_ppy": 4934,
+     "n_window": 162
     },
     {
      "apt": "목동현대1",
